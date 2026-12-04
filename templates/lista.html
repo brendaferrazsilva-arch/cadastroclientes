@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<form method="GET" class="busca">
+  <input type="text" name="busca" placeholder="Buscar por nome ou e-mail..."
+         value="{{ busca }}">
+  <button type="submit">Buscar</button>
+  {% if busca %}<a href="{{ url_for('lista') }}">Limpar</a>{% endif %}
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th><th>Nome</th><th>E-mail</th>
+      <th>Telefone</th><th>Cidade</th><th>Status</th><th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in clientes %}
+    <tr class="{{ 'inativo' if not c['ativo'] }}">
+      <td>{{ c['id'] }}</td>
+      <td>{{ c['nome'] }}</td>
+      <td>{{ c['email'] }}</td>
+      <td>{{ c['telefone'] or '—' }}</td>
+      <td>{{ c['cidade'] or '—' }}</td>
+      <td>{{ 'Ativo' if c['ativo'] else 'Inativo' }}</td>
+      <td class="acoes">
+        <a href="{{ url_for('editar', id=c['id']) }}">Editar</a>
+        <a href="{{ url_for('alternar', id=c['id']) }}">
+          {{ 'Inativar' if c['ativo'] else 'Ativar' }}
+        </a>
+        <a class="excluir" href="{{ url_for('excluir', id=c['id']) }}"
+           data-confirm="{{ 'Excluir ' ~ c['nome'] ~ '?' }}"
+           onclick="return confirm(this.dataset.confirm);">Excluir</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="vazio">Nenhum cliente encontrado.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}
